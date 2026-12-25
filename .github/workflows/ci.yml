@@ -175,3 +175,21 @@ jobs:
           # useful. Not `|| true`: this step genuinely has no verdict to give.
           python3 tools/theater/theater_scan.py . \
             --profile all --report --tracked-only --quiet
+
+  # The two shared gates, called the way another repository calls them, on the 1-core
+  # runner. This repository is public, so these minutes are free. They show, on GitHub
+  # and on every change here, that the detectors still work on ubuntu-slim (Ubuntu
+  # 24.04, Python 3.12) as well as on ubuntu-latest: each gate runs its own planted-defect
+  # tests before it judges anything, so a missing tool or a syntax only the newer
+  # Python knows turns these red here before it turns every caller red.
+  theater-one-core:
+    needs: self-tests
+    uses: ./.github/workflows/reusable-theater.yml
+    with:
+      one-core: true
+
+  overrides-one-core:
+    needs: self-tests
+    uses: ./.github/workflows/reusable-override-staleness.yml
+    with:
+      one-core: true
