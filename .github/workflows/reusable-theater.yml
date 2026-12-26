@@ -35,6 +35,13 @@ name: Theater Gate (reusable)
 on:
   workflow_call:
     inputs:
+      one-core:
+        description: >-
+          Run on GitHub's 1-core runner (ubuntu-slim: a third of the price, a
+          15-minute limit, no Docker). Off until one repository has tried it;
+          turning it on, or back off, for every caller is this one default.
+        type: boolean
+        default: false
       profile:
         description: "gate (T1,T2,T3,T4,T6,T8) or all (adds T5, skipped tests)"
         type: string
@@ -62,7 +69,13 @@ permissions:
 jobs:
   theater:
     name: Theater gate (ratchet)
-    runs-on: ubuntu-latest
+    # Only these two GitHub labels are possible: a caller picks yes or no, never a
+    # label. If ubuntu-slim were withdrawn the job would wait and then be cancelled,
+    # and past the time limit it fails: neither is a pass. The two images differ
+    # (ubuntu-slim is Ubuntu 24.04 with Python 3.12, ubuntu-latest is 26.04), so
+    # the detector has to keep working on both.
+    runs-on: ${{ inputs.one-core && 'ubuntu-slim' || 'ubuntu-latest' }}
+    timeout-minutes: 10
     steps:
       # fetch-depth: 0 is REQUIRED, not tidiness. Ratchet mode resolves a base
       # ref to compute the diff, and a shallow clone cannot. The scanner exits 2

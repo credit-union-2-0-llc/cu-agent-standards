@@ -48,6 +48,13 @@ name: Override Staleness (reusable)
 on:
   workflow_call:
     inputs:
+      one-core:
+        description: >-
+          Run on GitHub's 1-core runner (ubuntu-slim: a third of the price, a
+          15-minute limit, no Docker). Off until one repository has tried it;
+          turning it on, or back off, for every caller is this one default.
+        type: boolean
+        default: false
       working-directory:
         description: "Directory holding pnpm-lock.yaml, if not the repo root."
         type: string
@@ -78,7 +85,13 @@ permissions:
 jobs:
   override-staleness:
     name: Overrides must not pin a vulnerable version
-    runs-on: ubuntu-latest
+    # Only these two GitHub labels are possible: a caller picks yes or no, never a
+    # label. If ubuntu-slim were withdrawn the job would wait and then be cancelled,
+    # and past the time limit it fails: neither is a pass. The two images differ
+    # (ubuntu-slim is Ubuntu 24.04 with Python 3.12, ubuntu-latest is 26.04), so
+    # the detector has to keep working on both.
+    runs-on: ${{ inputs.one-core && 'ubuntu-slim' || 'ubuntu-latest' }}
+    timeout-minutes: 10
     steps:
       - name: Checkout caller
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
