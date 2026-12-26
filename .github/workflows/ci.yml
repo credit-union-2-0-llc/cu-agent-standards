@@ -181,15 +181,19 @@ jobs:
   # and on every change here, that the detectors still work on ubuntu-slim (Ubuntu
   # 24.04, Python 3.12) as well as on ubuntu-latest: each gate runs its own planted-defect
   # tests before it judges anything, so a missing tool or a syntax only the newer
-  # Python knows turns these red here before it turns every caller red.
+  # Python knows turns these red here before it turns every caller red. standards-ref
+  # makes them fetch the detector from this commit; without it they fetch main's, and a
+  # change that breaks the detector would pass here and fail every caller after merging.
   theater-one-core:
     needs: self-tests
     uses: ./.github/workflows/reusable-theater.yml
     with:
       one-core: true
+      standards-ref: ${{ github.sha }}
 
   overrides-one-core:
     needs: self-tests
     uses: ./.github/workflows/reusable-override-staleness.yml
     with:
       one-core: true
+      standards-ref: ${{ github.sha }}
